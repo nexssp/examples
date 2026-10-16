@@ -1,0 +1,33 @@
+@description "Deterministic quality gate: reserve cost before sandbox execution"
+
+@require github.com/nexssp/cost/nexssflow v0.4.0 {
+  backend: "memory",
+  budget: "1000000",
+  currency: "USD"
+}
+
+@require github.com/nexssp/sandbox/nexssflow v0.2.0 as sb {
+  engine: "mock",
+  workspace: ".sandbox_quality_gate",
+  image: "golang:1.26-alpine",
+  allowed_executables: "go",
+  enforce_policy: "true"
+}
+
+@sandbox quality {
+  image: "golang:1.26-alpine",
+  allowed_executables: "go",
+  allowed_env_keys: "GOCACHE,GOPROXY",
+  memory_mb: 1024,
+  cpus: 1.0,
+  network_mode: "none"
+}
+
+@assert: result.passed == true
+@assert: result.exit_code == 0
+
+{
+  command: "go",
+  args: ["test", "./..."],
+  timeout_seconds: 30
+} -> sb.quality:cost_estimate=250000

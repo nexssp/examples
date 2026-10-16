@@ -1,0 +1,24 @@
+# Go and build artifacts
+bin/
+dist/
+*.test
+*.out
+coverage.out
+
+# Local runtime state
+.flow-state/
+.sandbox*/
+.nexss/
+*.db
+*.sqlite
+
+# Local environment
+.env
+.env.*
+
+# Editors and OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db

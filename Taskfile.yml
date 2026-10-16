@@ -1,0 +1,78 @@
+# Nexss Ecosystem Examples
+# Copyright 2018-Present Marcin Polak and Contributors
+# SPDX-License-Identifier: Apache-2.0
+# Install Task: go install github.com/go-task/task/v3/cmd/task@latest
+version: '3'
+
+vars:
+  NFLOW: '{{.NFLOW | default "nflow"}}'
+  GOTEST: '{{.GOTEST | default "go test"}}'
+
+tasks:
+  default: { cmds: [task --list --sort none], silent: true }
+
+  # ── NFlow ────────────────────────────────────────────────────────
+
+  lint:nflow: { desc: "Lint every NFlow source", cmds: ['{{.NFLOW}} lint .'] }
+
+  examples:nflow:
+    desc: "Run the curated deterministic NFlow smoke set"
+    cmds:
+      - '{{.NFLOW}} run flow/00_flow_basics/01_logs_and_debug.nflow'
+      - '{{.NFLOW}} run flow/01_secure_pipeline/01_validate_intake.nflow'
+      - '{{.NFLOW}} run flow/06_cost_sandbox_gate/workflow.nflow'
+
+  examples:all:
+    desc: "Run every NFlow source (some require external services or credentials)"
+    cmds:
+      - |
+        set -e
+        find . -type f -name '*.nflow' -not -path '*/vendor/*' -print0 |
+          sort -z |
+          while IFS= read -r -d '' file; do
+            echo "→ {{.NFLOW}} run $file"
+            {{.NFLOW}} run "$file"
+          done
+
+  # ── Go examples ──────────────────────────────────────────────────
+
+  go:test:
+    desc: "Run tests in every example Go module"
+    cmds:
+      - |
+        set -e
+        found=0
+        while IFS= read -r -d '' mod; do
+          found=1
+          dir=$(dirname "$mod")
+          echo "→ go test ./... ($dir)"
+          (cd "$dir" && go test ./...)
+        done < <(find . -name go.mod -not -path '*/vendor/*' -print0 | sort -z)
+        test "$found" -eq 1 || echo 'No example Go modules found.'
+
+  fmt:
+    desc: "Format all Go example modules"
+    cmds:
+      - |
+        set -e
+        find . -type f -name '*.go' -not -path '*/vendor/*' -print0 |
+          xargs -0 -r gofmt -w
+
+  # ── Workflows (Gates) ────────────────────────────────────────────
+
+  check: { desc: "[fmt, lint:nflow, go:test]", deps: [fmt, lint:nflow, go:test] }
+  lint:  { desc: "[lint:nflow, go:test]",      deps: [lint:nflow, go:test] }
+  test:  { desc: "[lint:nflow, go:test]",      deps: [lint:nflow, go:test] }
+
+  pre-commit: { desc: "[fmt, lint:nflow]", deps: [fmt, lint:nflow] }
+  pre-push:   { desc: "[fmt, lint:nflow, go:test]", deps: [fmt, lint:nflow, go:test] }
+
+  ci:
+    desc: "[check, examples:nflow] (parallel + failfast)"
+    deps: [check, examples:nflow]
+    output: prefixed
+
+  clean:
+    desc: "Remove generated example artifacts"
+    cmds:
+      - 'find . -type d \( -name .sandbox -o -name .flow-state -o -name .nexss \) -prune -exec rm -rf {} +'

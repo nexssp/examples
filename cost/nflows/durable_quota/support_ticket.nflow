@@ -1,15 +1,15 @@
 @description "Prepaid tenant/user wallet: reserve before a paid support action"
-@require ../../../ {
-  backend: "postgres",
-  dsn: "$COST_POSTGRES_DSN",
-  schema_mode: "external",
-  accounting_mode: "wallet",
-  currency: "USD",
-  tenant_field: "tenant_id",
-  user_field: "user_id",
-  wallet_field: "wallet_id",
-  reservation_ttl: "10m",
-  max_open_conns: "10",
+@require github.com/nexssp/cost@v0.9.0 {
+  backend: "postgres"
+  dsn: "$COST_POSTGRES_DSN"
+  schema_mode: "external"
+  accounting_mode: "wallet"
+  currency: "USD"
+  tenant_field: "tenant_id"
+  user_field: "user_id"
+  wallet_field: "wallet_id"
+  reservation_ttl: "10m"
+  max_open_conns: "10"
   max_idle_conns: "5"
 }
 
@@ -40,8 +40,10 @@
   subject: .subject,
   message: .message,
 }
--> pipeline.draft_reply:cost_estimate=200000
+-> pipeline.draft_reply :cost_estimate=200000
 -> match(.quota_reserved) {
-  true  -> noop,
-  false -> pipeline.human_review,
+  true
+  -> noop,
+  false
+  -> pipeline.human_review,
 }

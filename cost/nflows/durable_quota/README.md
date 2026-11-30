@@ -26,21 +26,21 @@ The schema also provides an idempotent `cost_credit_wallet(...)` function for a 
 
    Do not apply the sample seed to a production database. Provision production identities and wallets through the application's migration/onboarding process.
 
-3. From a Nexss Flow v0.20.3 checkout, build the example:
+3. From the `nexssp/examples` repository root, with NFlow installed, build the example:
 
    ```sh
-   go run ./cmd/nflow build /workspace/cost/nflows/durable_quota/support_ticket.nflow \
-     -o /workspace/cost/nflows/durable_quota/support_ticket
+   nflow build cost/nflows/durable_quota/support_ticket.nflow \
+     -o cost/nflows/durable_quota/support_ticket
    ```
 
-   The repository-local `@require ../../../` resolves to this checkout's `nexssflow` adapter. For a released deployment, use the published adapter path and pin its version.
+   The flow pins the released `github.com/nexssp/cost` v0.9.0 module; NFlow resolves its `nexssflow` adapter package. In the cost repository's own source examples, a local `@require` can be used while developing that adapter.
 4. Run the generated program with one JSON object piped on stdin, as shown below, or embed the Flow source in the application's generic Flow harness and pass it the authenticated request object.
 
 The compiled CLI accepts one JSON request object on stdin; the Flow source selects request fields from runtime input rather than hard-coding them. For example:
 
 ```sh
 printf '%s\n' '{"tenant_id":"tn_acme","user_id":"usr_alex","wallet_id":"wal_acme_alex_usd","ticket_id":"ticket_2026_1042","subject":"Cannot export report","message":"CSV export returns an empty file."}' \
-  | /workspace/cost/nflows/durable_quota/support_ticket
+  | ./cost/nflows/durable_quota/support_ticket
 ```
 
 The generated workflow demonstrates the real PostgreSQL wallet reservation/settlement path; its `draft_reply` is deliberately a deterministic stand-in because this repository does not include a support/AI provider action. Replace that step with the application's real chargeable action. **Derive tenant, user, and wallet identity from authenticated server-side context**; do not trust client-provided identity fields.
@@ -96,15 +96,15 @@ All amounts are integer micros (1 USD = 1,000,000 micros). Wallets are single-cu
 The relevant settings in `support_ticket.nflow` are:
 
 ```nflow
-@require ../../../ {
-  backend: "postgres",
-  dsn: "$COST_POSTGRES_DSN",
-  schema_mode: "external",
-  accounting_mode: "wallet",
-  currency: "USD",
-  tenant_field: "tenant_id",
-  user_field: "user_id",
-  wallet_field: "wallet_id",
+@require github.com/nexssp/cost@v0.9.0 {
+  backend: "postgres"
+  dsn: "$COST_POSTGRES_DSN"
+  schema_mode: "external"
+  accounting_mode: "wallet"
+  currency: "USD"
+  tenant_field: "tenant_id"
+  user_field: "user_id"
+  wallet_field: "wallet_id"
   reservation_ttl: "10m"
 }
 ```

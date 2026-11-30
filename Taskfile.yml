@@ -27,9 +27,9 @@ tasks:
     cmds:
       - |
         set -e
-        find . -type f -name '*.nflow' -not -path '*/vendor/*' -print0 |
-          sort -z |
-          while IFS= read -r -d '' file; do
+        find . -type f -name '*.nflow' -not -path '*/vendor/*' -print |
+          sort |
+          while IFS= read -r file; do
             echo "→ {{.NFLOW}} run $file"
             {{.NFLOW}} run "$file"
           done
@@ -41,14 +41,16 @@ tasks:
     cmds:
       - |
         set -e
-        found=0
-        while IFS= read -r -d '' mod; do
-          found=1
+        mods=$(find . -name go.mod -not -path '*/vendor/*' -print | sort)
+        if [ -z "$mods" ]; then
+          echo 'No example Go modules found.'
+          exit 0
+        fi
+        printf '%s\n' "$mods" | while IFS= read -r mod; do
           dir=$(dirname "$mod")
           echo "→ go test ./... ($dir)"
           (cd "$dir" && go test ./...)
-        done < <(find . -name go.mod -not -path '*/vendor/*' -print0 | sort -z)
-        test "$found" -eq 1 || echo 'No example Go modules found.'
+        done
 
   fmt:
     desc: "Format all Go example modules"

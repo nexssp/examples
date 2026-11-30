@@ -9,13 +9,13 @@
 # HTTP: enqueue a job onto the internal event bus
 # ------------------------------------------------------------------------------
 @pipeline enqueue:route="POST /jobs" :status=202
-  runtime.uuid @{ as: "job_id" }
-  -> tbus.publish @{ topic: "jobs.enqueued" }
+  runtime.uuid ( as: "job_id" )
+  -> tbus.publish ( topic: "jobs.enqueued" )
   -> { accepted: true, job_id: .job_id }
 @end
 
 @pipeline status:route="GET /status"
-  runtime.const @{ value: { status: "serving", bus: "active", scheduler: "running" } }
+  { status: "serving", bus: "active", scheduler: "running" }
 @end
 
 # ------------------------------------------------------------------------------

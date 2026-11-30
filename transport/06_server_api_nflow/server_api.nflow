@@ -7,12 +7,12 @@
 # Endpoint 1: Health & Infrastructure Probe (GET /health)
 # ------------------------------------------------------------------------------
 @pipeline health:route="GET /health" :status=200
-  runtime.const @{ value: {
+  {
     status:  "healthy",
     uptime:  "active",
     version: "2.4.0",
     engine:  "nexss-flow"
-  }}
+  }
 @end
 
 # ------------------------------------------------------------------------------
@@ -20,10 +20,10 @@
 # ------------------------------------------------------------------------------
 @pipeline echo:route="POST /api/v1/echo" :status=200
   # Mask credentials, strip whitespace, and inject server telemetry
-  runtime.with @{
+  runtime.with (
     processed_at: runtime.uuid,
     server:       "edge-node-01"
-  }
+  )
 @end
 
 # ------------------------------------------------------------------------------

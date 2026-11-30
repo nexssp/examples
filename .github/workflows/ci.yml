@@ -17,6 +17,6 @@ jobs:
           go-version: '1.27.x'
       - uses: arduino/setup-task@v2
       - name: Install nflow
-        run: go install github.com/nexssp/flow/cmd/nflow@v0.32.1
+        run: go install github.com/nexssp/flow/cmd/nflow@v0.110.0
       - name: Verify examples
         run: task ci

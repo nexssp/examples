@@ -10,11 +10,11 @@
 { user_id: 42, action: "login" }
 
 # Emit a structured INFO log (appears in stderr and all observability sinks)
--> log.info @{ message: "User attempting login" }
+-> log.info ( message: "User attempting login" )
 
 -> { ..., status: "verified" }
 
 # Dump the current state to the console beautifully without breaking the data pipe
--> runtime.debug @{ label: "State After Verification" }
+-> runtime.debug ( label: "State After Verification" )
 
 -> { status: "done" }

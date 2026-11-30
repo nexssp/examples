@@ -3,5 +3,5 @@
 
 @assert: result == "recovered"
 
-fail @{ kind: "Timeout", message: "upstream slow" }
-|| const @{ value: "recovered" }
+fail ( kind: "Timeout", message: "upstream slow" )
+|| "recovered"

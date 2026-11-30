@@ -25,12 +25,12 @@
 
 @pipeline checkout
   # Validate the request contract before the adapter work begins.
-  schema.validate @{ name: "CheckoutRequest" }
-  -> sleep @{ duration_ms: 20 }
+  schema.validate ( name: "CheckoutRequest" )
+  -> sleep ( duration_ms: 20 )
   # Inline deterministic stand-ins keep both checks independently traceable.
   -> parallel {
-    inventory: with @{ inventory: { reserved: true, reservation_id: "res_7f3a" } },
-    risk: with @{ risk: { decision: "allow", score: 12 } },
+    inventory: with ( inventory: { reserved: true, reservation_id: "res_7f3a" } ),
+    risk: with ( risk: { decision: "allow", score: 12 } ),
   }
   -> {
     order_id: .inventory.order_id,
@@ -41,14 +41,14 @@
     risk: .risk.risk,
   }
   -> match(.risk.decision) {
-    "allow" -> with @{ outcome: "accepted" },
-    "deny"  -> with @{ outcome: "declined" },
-    _       -> with @{ outcome: "review" },
+    "allow" -> with ( outcome: "accepted" ),
+    "deny"  -> with ( outcome: "declined" ),
+    _       -> with ( outcome: "review" ),
   }
   # Keep the receipt while emitting the event: emit_event returns its own status.
   -> parallel {
     receipt: noop,
-    business_event: observability.emit_event @{
+    business_event: observability.emit_event (
       type: "checkout.decision",
       action: "pipeline.checkout",
       entity_id: .order_id,
@@ -63,7 +63,7 @@
         risk_decision: .risk.decision,
         risk_score: .risk.score
       }
-    },
+    ),
   }
   -> {
     order_id: .receipt.order_id,

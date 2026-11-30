@@ -4,10 +4,10 @@
 @assert: result.emitted == true
 
 { order_id: "ord_100" }
--> observability.emit_event @{
+-> observability.emit_event (
   type: "order.created",
   action: "checkout.complete",
   entity_id: "ord_100",
   tags: { channel: "web", region: "eu" },
   payload: { total_usd: 129.99, items: 3 }
-}
+)

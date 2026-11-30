@@ -8,7 +8,7 @@
 # the renderer itself chooses ✗ instead of ✓.
 
 { attempt: 1 }
--> progress.wrap @{ action: runtime.fail, message: "Simulated upstream failure", kind: "Unavailable" }
+-> progress.wrap ( action: runtime.fail, message: "Simulated upstream failure", kind: "Unavailable" )
 || { attempt: 2, recovered: true }
 
 @assert: result.recovered == true

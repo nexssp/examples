@@ -24,7 +24,7 @@
 # Uruchamiamy 3 klienty NATS równolegle (blokując wątek główny).
 # Jawnie przekazujemy argument `endpoints`, wyłączając auto-discovery.
 parallel {
-  worker_a: tenant_a.listen @{ endpoints: ["pipeline.handler_a"] },
-  worker_b: tenant_b.listen @{ endpoints: ["pipeline.handler_b"] },
-  worker_c: system_c.listen @{ endpoints: ["pipeline.handler_c"] }
+  worker_a: tenant_a.listen ( endpoints: ["pipeline.handler_a"] ),
+  worker_b: tenant_b.listen ( endpoints: ["pipeline.handler_b"] ),
+  worker_c: system_c.listen ( endpoints: ["pipeline.handler_c"] )
 }

@@ -6,14 +6,14 @@
 # 200 OK — plain health check
 # ------------------------------------------------------------------------------
 @pipeline health:route="GET /health"
-  runtime.const @{ value: { status: "ok", service: "api", version: "1.0.0" } }
+  { status: "ok", service: "api", version: "1.0.0" }
 @end
 
 # ------------------------------------------------------------------------------
 # 201 Created — transform body, generate ID
 # ------------------------------------------------------------------------------
 @pipeline create:route="POST /items" :status=201
-  runtime.uuid @{ as: "id" }
+  runtime.uuid ( as: "id" )
   -> { received: .name, id: .id, created: true }
 @end
 
@@ -32,14 +32,14 @@
 #   KindUnavailable  → 503
 # ------------------------------------------------------------------------------
 @pipeline missing:route="GET /missing"
-  runtime.fail @{ kind: "NotFound", message: "resource does not exist" }
+  runtime.fail ( kind: "NotFound", message: "resource does not exist" )
 @end
 
 # ------------------------------------------------------------------------------
 # Fallback via || — left arm fails, right arm recovers
 # ------------------------------------------------------------------------------
 @pipeline resilient:route="GET /resilient"
-  runtime.fail @{ kind: "Unavailable", message: "upstream down" }
+  runtime.fail ( kind: "Unavailable", message: "upstream down" )
   || { recovered: true, source: "fallback" }
 @end
 

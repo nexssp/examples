@@ -17,7 +17,7 @@ The full, runnable Flow source is [`service.nflow`](service.nflow):
 @profile quote_endpoint :timeout=3s :concurrency=64
 
 @pipeline catalog_quote :profile=quote_endpoint :nats_request="catalog.quote"
-  schema.validate @{ name: "QuoteRequest" } ->
+  schema.validate(name: "QuoteRequest") ->
   assert(.quantity >= 1, "quantity must be at least 1") ->
   assert(.quantity <= 100, "quantity must be 100 or less") ->
   {

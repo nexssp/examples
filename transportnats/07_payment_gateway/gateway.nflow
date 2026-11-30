@@ -12,7 +12,7 @@
 @profile payment_critical :timeout=5s :concurrency=1000 :idempotency="ttl=24h key=.reference_id"
 
 @pipeline charge_card :profile=payment_critical :nats_request="payments.charge"
-  schema.validate @{ name: "PaymentRequest" } ->
+  schema.validate ( name: "PaymentRequest" ) ->
   assert(.currency in ["USD", "EUR", "PLN"], "Unsupported currency") ->
 
   { status: "SUCCESS", transaction_id: runtime.uuid, charged: .amount, ref: .reference_id } ->

@@ -8,7 +8,7 @@
 { query: "SELECT * FROM huge_table" }
 
 # This action is configured with a 1-second timeout.
--> sleep:timeout=1s @{ duration_ms: 5000 }
+-> sleep:timeout=1s ( duration_ms: 5000 )
 
 # If the action returns an error (including a timeout), || tries the local fallback.
 || { recovered: true, error: "Database took too long, serving fallback data." }

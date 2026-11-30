@@ -1,6 +1,10 @@
 @description "Run independent actions concurrently"
-@assert: result["runtime.const#1"] == "Data A"
-@assert: result["runtime.const#2"] == "Data B"
-@assert: result["runtime.noop"].request == "local input"
+@assert: result.first == "Data A"
+@assert: result.second == "Data B"
+@assert: result.passthrough.request == "local input"
 { request: "local input" }
--> ( const @{ value: "Data A" } & noop & const @{ value: "Data B" } )
+-> parallel {
+  first: "Data A",
+  passthrough: noop,
+  second: "Data B",
+}

@@ -8,4 +8,4 @@
 }
 @description "Serve the last-known ACME/USD quote when the primary HTTP service is unavailable"
 @assert: result == "ACME/USD 41.90 (last known)"
-quote.primary :retry=0 :circuit_breaker=quote-provider || const @{ value: "ACME/USD 41.90 (last known)" }
+quote.primary :retry=0 :circuit_breaker=quote-provider || "ACME/USD 41.90 (last known)"

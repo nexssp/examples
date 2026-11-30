@@ -54,5 +54,5 @@
         worker_stdout: .stdout,
         worker_exit_code: .exit_code
     },
-    _ -> fail @{ kind: "Internal", message: .stderr }
+    _ -> fail ( kind: "Internal", message: .stderr )
 }

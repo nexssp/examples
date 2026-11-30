@@ -13,7 +13,7 @@
 # ① progress.step — one-shot line. Consumes only "message"; the rest
 #    of the payload passes through unchanged.
 { stage: "boot", checks: 0 }
--> progress.step @{ message: "① Booting service" }
+-> progress.step ( message: "① Booting service" )
 
 # ② progress.wrap — wraps an action in a start/finish lifecycle. While
 #    the action runs, stderr shows a spinner with elapsed time. When it
@@ -21,27 +21,27 @@
 #
 #    The keys "action" and "message" are consumed by the wrap; the rest
 #    (here: "duration_ms") is forwarded to the wrapped action.
--> progress.wrap @{ action: runtime.sleep, message: "② Loading config", duration_ms: 600 }
+-> progress.wrap ( action: runtime.sleep, message: "② Loading config", duration_ms: 600 )
 
 # ③ progress.wrap without "message" — the message defaults to the
 #    wrapped action's name ("runtime.sleep").
--> progress.wrap @{ action: runtime.sleep, duration_ms: 250 }
+-> progress.wrap ( action: runtime.sleep, duration_ms: 250 )
 
 # ④ progress.wrap around an instantaneous action — the spinner appears
 #    and disappears in under 100ms.
--> progress.wrap @{ action: runtime.noop, message: "④ Validating" }
+-> progress.wrap ( action: runtime.noop, message: "④ Validating" )
 
 # ⑤ progress.step as a marker between pipeline stages.
--> progress.step @{ message: "⑤ Delegating to sub-pipeline" }
+-> progress.step ( message: "⑤ Delegating to sub-pipeline" )
 -> pipeline.enrich
 
 # ⑥ Inside a nested @pipeline the reporter is installed only once. The
 #    sub-pipeline does not stack a second spinner on top of the parent.
--> progress.step @{ message: "⑥ Done" }
+-> progress.step ( message: "⑥ Done" )
 
 @assert: result.stage == "boot"
 @assert: result.enriched == true
 
 @pipeline enrich
-  runtime.with @{ enriched: true }
+  runtime.with ( enriched: true )
 @end

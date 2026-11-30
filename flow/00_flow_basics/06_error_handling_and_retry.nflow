@@ -12,4 +12,4 @@
 @assert: result.kind == "Validation"
 
 # This action intentionally fails with a Validation error.
-fail @{ kind: "Validation", message: "User email is invalid" }
+fail ( kind: "Validation", message: "User email is invalid" )

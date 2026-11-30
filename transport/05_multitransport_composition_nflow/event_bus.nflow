@@ -22,10 +22,10 @@
 # Subscriber 2: Audit Ledger Service (Topic: "orders.created")
 # ------------------------------------------------------------------------------
 @pipeline audit_log:topic="orders.created"
-  runtime.with @{
+  runtime.with (
     audit_logged: true,
     ledger_id:    runtime.uuid
-  }
+  )
   -> log.info
 @end
 
@@ -33,7 +33,7 @@
 # Scheduled Job: Hourly Maintenance (Cron)
 # ------------------------------------------------------------------------------
 @pipeline cache_prune:cron="@every 1h"
-  runtime.const @{ value: { task: "cache_pruning", purged_keys: 42 } }
+  { task: "cache_pruning", purged_keys: 42 }
   -> log.info
 @end
 
@@ -49,7 +49,7 @@
     customer: .customer
   }
   # Broadcast event across in-memory bus to both subscribers!
-  -> tbus.publish @{ topic: "orders.created" }
+  -> tbus.publish ( topic: "orders.created" )
   # Immediate acknowledge response to HTTP caller
   -> {
     status:   "accepted",

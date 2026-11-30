@@ -4,7 +4,7 @@
 
 # Triggers instantly across all edge nodes when value changes in KV
 @pipeline sync_config :nats_kv="CONFIG:global_rate_limit"
-  log.warn @{ message: "Global limit updated", new_limit: .value } ->
+  log.warn ( message: "Global limit updated", new_limit: .value ) ->
   runtime.noop
 @end
 

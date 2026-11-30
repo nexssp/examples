@@ -54,7 +54,7 @@
   :a2a_artifact="triage_{{.ticket_id}}.json"
   :a2a_mime="application/json"
 
-  schema.validate @{ name: "TicketTriageRequest" } ->
+  schema.validate ( name: "TicketTriageRequest" ) ->
   assert(.urgency == "critical" || .urgency == "high" || .urgency == "normal" || .urgency == "low",
          "urgency must be one of: critical, high, normal, low") ->
   -> pipeline.calculate_routing ->
@@ -69,9 +69,9 @@
 @end
 
 @pipeline listen_mcp
-  tmcp.listen @{ endpoints: ["pipeline.triage"] }
+  tmcp.listen ( endpoints: ["pipeline.triage"] )
 @end
 
 @pipeline listen_a2a
-  ta2a.listen @{ endpoints: ["pipeline.triage"] }
+  ta2a.listen ( endpoints: ["pipeline.triage"] )
 @end

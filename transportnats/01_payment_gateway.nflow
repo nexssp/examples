@@ -14,7 +14,7 @@
 
 @pipeline charge_card :profile=payment_critical :nats_request="payments.charge"
   # 1. Validate payload against strict schema
-  schema.validate @{ name: "PaymentRequest" } ->
+  schema.validate ( name: "PaymentRequest" ) ->
 
   # 2. Fast-fail business logic
   assert(.currency in ["USD", "EUR", "PLN"], "Unsupported currency") ->

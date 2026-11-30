@@ -12,11 +12,11 @@
 @end
 
 @pipeline spawn :nats_topic="arena.spawn"
-  arena.spawn @{ id: .id }
+  arena.spawn ( id: .id )
 @end
 
 @pipeline input :nats_topic="arena.input"
-  arena.input @{ id: .id, dx: .dx, dy: .dy }
+  arena.input ( id: .id, dx: .dx, dy: .dy )
 @end
 
 @pipeline count :nats_request="arena.count"
@@ -24,7 +24,7 @@
 @end
 
 @pipeline view :nats_request="arena.view"
-  arena.view @{ id: .id, radius: .radius }
+  arena.view ( id: .id, radius: .radius )
 @end
 
 ( nats.listen & tworker.listen )

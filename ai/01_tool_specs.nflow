@@ -1,0 +1,24 @@
+@description "Generate a model-ready function tool spec from typed NFlow metadata without calling a provider."
+@require github.com/nexssp/ai@v0.13.0 as ai
+
+@schema LookupArguments {
+  id string `json:"id" validate:"required"`
+}
+
+@schema LookupResult {
+  id string
+  status string
+}
+
+@pipeline lookup_status(request: LookupArguments)
+  :tool-schema=!LookupArguments
+  :tool-description="Look up the current status for an identifier."
+  :tool-result-schema=LookupResult
+  { id: request.id, status: "ready" }
+@end
+
+@pipeline show_tool_specs
+  ai.tool_specs.list
+@end
+
+pipeline.show_tool_specs

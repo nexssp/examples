@@ -20,6 +20,7 @@ tasks:
     cmds:
       - '{{.NFLOW}} run flow/00_flow_basics/01_logs_and_debug.nflow'
       - '{{.NFLOW}} run flow/01_secure_pipeline/01_validate_intake.nflow'
+      - '{{.NFLOW}} run ai/01_tool_specs.nflow'
       - '{{.NFLOW}} run flow/06_cost_sandbox_gate/workflow.nflow'
 
   examples:all:

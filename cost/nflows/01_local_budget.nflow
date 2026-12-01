@@ -1,6 +1,9 @@
 @description "Budget reservation and automatic commit on success"
-@require github.com/nexssp/cost { budget: "1000000", currency: "USD" }
+@require github.com/nexssp/cost/nexssflow@v0.9.0 {
+  budget: "1000000"
+  currency: "USD"
+}
 
 @assert: result.value == "done"
 
-{ value: "done" }:cost_estimate=100000
+{ value: "done" } :cost_estimate=100000

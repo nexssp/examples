@@ -9,6 +9,8 @@ The full, runnable Flow source is [`service.nflow`](service.nflow):
 ```nflow
 @description "🌀 Nexss Flow catalog quote RPC service"
 
+@require github.com/nexssp/transportnats/nexssflow v0.9.0
+
 @schema QuoteRequest struct {
     SKU      string `json:"sku"      validate:"required"`
     Quantity int    `json:"quantity" validate:"required"`

@@ -1,16 +1,22 @@
 @description "Three pipelines, per-pipeline cost buckets, aggregate report"
-@require github.com/nexssp/cost { budget: "5000000", currency: "USD" }
+@require github.com/nexssp/cost/nexssflow@v0.9.0 {
+  budget: "5000000"
+  currency: "USD"
+}
 
 @pipeline cheap_scan
   runtime.noop
 @end
 
 @pipeline medium_fetch
-  runtime.noop -> runtime.noop -> runtime.noop
+  runtime.noop
+    -> runtime.noop
+    -> runtime.noop
 @end
 
 @pipeline expensive_inference
-  runtime.noop -> runtime.noop
+  runtime.noop
+    -> runtime.noop
 @end
 
 @assert: result.spent_micros == 570000
@@ -24,7 +30,7 @@
 @assert: result.buckets[2].spent_micros == 500000
 
 {}
--> pipeline.cheap_scan:cost_estimate=1000
--> pipeline.medium_fetch:cost_estimate=69000
--> pipeline.expensive_inference:cost_estimate=500000
+-> pipeline.cheap_scan :cost_estimate=1000
+-> pipeline.medium_fetch :cost_estimate=69000
+-> pipeline.expensive_inference :cost_estimate=500000
 -> cost.report
